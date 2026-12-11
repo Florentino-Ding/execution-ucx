@@ -3,3 +3,10 @@ build:python312 --repo_env=HERMETIC_PYTHON_VERSION=3.12
 build:python312 --@rules_python//python/config_settings:python_version=3.12
 build:python314 --repo_env=HERMETIC_PYTHON_VERSION=3.14
 build:python314 --@rules_python//python/config_settings:python_version=3.14
+
+# Wheels published to PyPI must run on Linux x86-64 hosts without a GPU.
+build:python_wheel --config=release
+build:python_wheel --@rules_ml_toolchain//common:enable_cuda=false
+build:python_wheel --repo_env=TF_NEED_CUDA=0
+build:python_wheel --extra_toolchains=@rules_ml_toolchain//cc:linux_x86_64_linux_x86_64
+build:python_wheel --action_env=AXON_PORTABLE_WHEEL=1

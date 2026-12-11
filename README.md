@@ -10,6 +10,23 @@ Its design goal is to provide an efficient, flexible, and composable asynchronou
 
 ![Architecture](doc/ucx_context.png)
 
+## Python installation and releases
+
+The Python distribution is `axon-ucx` and the import name is `axon`. See the [Python installation guide](axon/python/README.md) for wheel compatibility and CUDA builds.
+
+From the repository root, use a supported CPython interpreter and install the native build tools listed in the guide. To build a source archive and a repaired wheel locally, run
+
+```bash
+python -m pip install build auditwheel patchelf twine
+python -m build --sdist
+scripts/build_python_wheels.sh
+python -m twine check --strict dist/*
+```
+
+For the first release, configure a PyPI Trusted Publisher for `axon-ucx` with the GitHub owner and repository that will publish it, workflow filename `release.yml`, and environment `pypi`. Create the matching GitHub environment and configure its release approval rules. [PyPI Trusted Publisher setup](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+
+Run **Build and publish Python distributions** manually in GitHub Actions to rehearse the build and installed-wheel checks. To publish, set the version in `pyproject.toml` and publish a GitHub Release tagged `v<version>` from that commit. The workflow builds both wheels from the source archive, checks them, then uploads the three artifacts to PyPI.
+
 ## Core Features
 
 *   **Based on `std::execution`**: Utilizes the latest C++ asynchronous model, offering an expressive and composable API.

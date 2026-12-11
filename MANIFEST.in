@@ -1,0 +1,12 @@
+include .bazelrc .bazelversion .bazelignore BUILD.bazel MODULE.bazel
+include scripts/build_python_wheels.sh scripts/format.sh
+recursive-include build_deps *.bazel *.bazelrc *.bzl
+recursive-include third_party *.bazel *.bzl *.patch *.sh
+recursive-include axon *.bazel *.bzl *.cpp *.hpp
+include axon/python/requirements_lock.txt axon/python/requirements.txt
+recursive-include axon/python/tests *.py *.txt *.sh
+recursive-include axon/python/examples *.py
+recursive-include rpc_core *.bazel *.hpp *.cpp
+recursive-include ucx_context *.bazel *.h *.hpp *.cpp *.cu
+recursive-include test_code *.bazel *.cpp
+recursive-include test_cuda *.bazel *.bzl

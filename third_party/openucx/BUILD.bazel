@@ -17,7 +17,7 @@ filegroup(
 exports_files([
     "BUILD.bazel",
     "build_ucx.sh",
-])
+] + glob(["LICENSE"]))
 
 config_setting(
     name = "debug_build",

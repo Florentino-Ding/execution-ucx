@@ -134,7 +134,7 @@ if [ "$ENABLE_CUDA" = "1" ]; then
 		exit 1
 	fi
 else
-	CUDA_OPT=""
+	CUDA_OPT="--without-cuda"
 fi
 
 # ==============================================================================
@@ -311,6 +311,10 @@ export FUSE3_LIBS="-L$EXECROOT/sysroot/lib -lfuse3"
 ls -la $EXECROOT/sysroot/include/cuda.h || true
 
 # Configure UCX
+if [ "${AXON_PORTABLE_WHEEL:-0}" = "1" ]; then
+	# Override the machine-specific flags in the native development build.
+	set -- "$@" --disable-optimizations --without-march --without-avx
+fi
 $SRC_TMP/contrib/configure-release "$@" $CUDA_OPT --prefix=$PWD/install_out \
 	--with-rdmacm=$EXECROOT/sysroot \
 	--with-verbs=$EXECROOT/sysroot \

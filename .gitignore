@@ -54,5 +54,7 @@ bazel-execution-ucx
 # Python cache
 __pycache__
 *requirements_lock.txt
+!axon/python/requirements_lock.txt
+/build/
 
 tmp/**

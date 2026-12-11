@@ -233,6 +233,8 @@ filegroup(
         urls = ["https://github.com/hpc/xpmem/archive/refs/heads/master.tar.gz"],
         strip_prefix = "xpmem-master",
         build_file_content = """
+exports_files(["AUTHORS", "COPYING.LESSER"])
+
 filegroup(
     name = "headers",
     srcs = glob(["include/**/*.h"]),
@@ -252,6 +254,8 @@ filegroup(
         urls = ["https://github.com/NVIDIA/gdrcopy/archive/refs/tags/v2.4.tar.gz"],
         strip_prefix = "gdrcopy-2.4",
         build_file_content = """
+exports_files(["LICENSE"])
+
 filegroup(
     name = "headers",
     srcs = glob(["include/**/*.h"]),

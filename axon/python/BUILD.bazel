@@ -5,7 +5,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_python//python:defs.bzl", "py_binary", "py_library")
 load("//axon:build_defs/utils_libs.bzl", "SUPPORTED_CPP_STANDARDS", "axon_utils_config_settings")
 load("//axon/python:tests.bzl", "axon_pytest_test")
-load("//axon/python:wheel.bzl", "axon_python_wheel", "copy_to_dir")
+load("//axon/python:wheel.bzl", "copy_to_dir")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -510,7 +510,7 @@ copy_to_dir(
     name = "copy_ucx_core_libs",
     srcs = ["@ucx//:ucx_core_shared_libs"],
     dirname = "axon/libs",
-    match_pattern = "*.so*",
+    notices = {"@ucx//:LICENSE": "LICENSE-UCX"},
     rpath = "$ORIGIN",
     visibility = ["//visibility:public"],
 )
@@ -519,8 +519,12 @@ copy_to_dir(
     name = "copy_ucx_transport_libs",
     srcs = ["@ucx//:ucx_transport_shared_libs"],
     dirname = "axon/ucx_modules",
-    match_pattern = "*.so*",
-    rpath = "$ORIGIN/..:$ORIGIN/../libs",
+    notices = {
+        "@gdrcopy//:LICENSE": "LICENSE-GDRCopy",
+        "@xpmem//:AUTHORS": "AUTHORS-XPMEM",
+        "@xpmem//:COPYING.LESSER": "LICENSE-XPMEM",
+    },
+    rpath = "$ORIGIN:$ORIGIN/..:$ORIGIN/../libs",
     visibility = ["//visibility:public"],
 )
 
@@ -817,36 +821,4 @@ py_binary(
         "//axon/python:test_utils_lib",
         requirement("numpy"),
     ],
-)
-
-# Python wheel package for distribution
-#
-# Usage:
-#   Build with default Python version:
-#     bazel build //axon/python:wheel
-#
-#   Build with specific Python version:
-#     bazel build //axon/python:wheel --python_version=PY3
-#     bazel build //axon/python:wheel --config=python38
-#     bazel build //axon/python:wheel --config=python39
-#     bazel build //axon/python:wheel --config=python310
-#     bazel build //axon/python:wheel --config=python311
-#     bazel build //axon/python:wheel --config=python312
-#
-# Note: For C++ extension modules, each Python version requires a separate build
-# because the extension module is compiled against a specific Python version.
-# The wheel will be tagged appropriately based on the Python version used.
-axon_python_wheel(
-    name = "wheel",
-    data_files = {
-        "axon/__init__.py": "platlib/axon/__init__.py",
-        "axon/device.py": "platlib/axon/device.py",
-        "axon/future.py": "platlib/axon/future.py",
-        ":axon/_axon.so": "platlib/axon/_axon.so",
-        ":copy_ucx_core_libs": "platlib/axon/libs",
-        ":copy_ucx_transport_libs": "platlib/axon/libs/ucx",
-    },
-    description = "Axon Runtime Python bindings for distributed execution",
-    version = "0.0.1",
-    visibility = ["//visibility:public"],
 )

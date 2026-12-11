@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axon-ucx"
+version = "0.0.1"
+description = "A high-performance C++/Python runtime for UCX active messages and Axon RPC."
+readme = "axon/python/README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "He Jia", email = "mofhejia@163.com" }]
+requires-python = ">=3.12,!=3.13.*,<3.15"
+dependencies = ["numpy"]
+classifiers = [
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
+]
+
+[project.urls]
+Repository = "https://github.com/MoFHeka/execution-ucx"
+Issues = "https://github.com/MoFHeka/execution-ucx/issues"
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "build", "auditwheel", "twine"]
+
+[tool.setuptools]
+packages = ["axon"]
+package-dir = { "" = "axon/python" }
+include-package-data = false
+
+[tool.pyright]
+include = ["axon/python/axon", "axon/python/tests"]
+extraPaths = ["axon/python"]
