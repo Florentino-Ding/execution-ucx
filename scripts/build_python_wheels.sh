@@ -51,7 +51,7 @@ mkdir -p dist
 # Dynamically exclude standard CUDA and RDMA libraries to keep the wheel lean
 # and rely on the host's system configuration or pip-installed nvidia packages.
 # We parse the actual SONAMEs from the compiled extension so it's version-agnostic.
-SO_FILE="${PROJECT_ROOT}/bazel-bin/axon/python/axon/axon.so"
+SO_FILE="${PROJECT_ROOT}/bazel-bin/axon/python/axon/_axon.so"
 DEPS=$(patchelf --print-needed "${SO_FILE}" || true)
 
 EXCLUDES=()

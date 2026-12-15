@@ -37,7 +37,7 @@ try:
 except ImportError as e:
     raise ImportError(
         "Failed to load axon extension module.\n"
-        "Please ensure that axon.so has been built.\n"
+        "Please ensure that _axon.so has been built.\n"
         f"Original error: {e}"
     )
 
