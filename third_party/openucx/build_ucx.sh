@@ -2,11 +2,11 @@
 set -e
 
 # Arguments:
-# $1: Output directory (where genrule expects outputs)
+# $1: UCX source root
 # $2: OUTS
 # $3...: configure options
 
-OUT_DIR=$1
+SRC_ROOT=$1
 OUTS=$2
 shift 2
 
@@ -37,15 +37,10 @@ fi
 export CPP="$CC -E"
 export CXXCPP="$CXX -E"
 
-# We need to find the source root.
-SRC_ROOT=$(dirname $(find -L . -name "autogen.sh" | grep -v "install_out" | head -n 1))
-while [ ! -f "$SRC_ROOT/contrib/configure-release" ]; do
-	SRC_ROOT=$(dirname $SRC_ROOT)
-	if [ "$SRC_ROOT" = "/" ]; then
-		echo "Cannot find UCX source root"
-		exit 1
-	fi
-done
+if [ ! -f "$SRC_ROOT/contrib/configure-release" ]; then
+	echo "Cannot find UCX sources at $SRC_ROOT" >&2
+	exit 1
+fi
 
 echo "Source root: $SRC_ROOT"
 

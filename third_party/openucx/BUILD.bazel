@@ -127,6 +127,7 @@ native_ucx_build(
         "//conditions:default": [],
     }),
     outs = base_outs,
+    autogen = ":autogen.sh",
     configure_options = [
         "--with-avx",
         "--with-march",

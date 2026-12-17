@@ -68,6 +68,7 @@ jobs:
           activate-environment: axon
           python-version: ${{ matrix.python }}
       - name: Build the wheel
+        timeout-minutes: 25
         env:
           BAZEL_CONFIG: ${{ matrix.bazel-config }}
         run: |
@@ -90,6 +91,7 @@ jobs:
           assert version("axon-ucx") == os.environ["PROJECT_VERSION"]
           PY
       - name: Build and test the source distribution
+        timeout-minutes: 25
         if: matrix.python == '3.12'
         env:
           PROJECT_VERSION: ${{ needs.version.outputs.version }}
