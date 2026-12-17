@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=61.0", "wheel", "patchelf; sys_platform == 'linux'"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,7 +10,7 @@ readme = "README.md"
 authors = [
   { name = "He Jia", email = "mofhejia@163.com" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.15,!=3.13.*"
 dependencies = [
     "nanobind>=2.0.0",
     "numpy",

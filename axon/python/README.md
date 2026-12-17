@@ -6,4 +6,6 @@ Axon provides Python bindings for a distributed runtime built on UCX active mess
 python -m pip install axon-ucx
 ```
 
+The `.tar.gz` source distribution builds the CPU extension locally. It requires CPython 3.12 or 3.14, Bazel 7.7.1, and the native build tools and UCX runtime dependencies listed in the [publishing workflow](https://github.com/MoFHeka/execution-ucx/blob/main/.github/workflows/publish.yml).
+
 See the [Axon repository](https://github.com/MoFHeka/execution-ucx) for examples and SDK documentation.

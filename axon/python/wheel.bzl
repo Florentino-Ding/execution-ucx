@@ -104,7 +104,7 @@ def axon_python_wheel(name, version, description = "", **kwargs):
         python_tag = python_abi,
         abi = python_abi,
         platform = "linux_x86_64",
-        python_requires = ">=3.10",
+        python_requires = ">=3.12,<3.15,!=3.13.*",
         requires = ["nanobind>=2.0.0", "numpy"],
         # Package metadata
         author = "He Jia",
