@@ -2,8 +2,8 @@
 Unified Communication X (UCX) is an award winning, optimized production proven-communication framework for modern, high-bandwidth and low-latency networks.
 """
 
-load("@//third_party/openucx:native_ucx_build.bzl", "native_ucx_build")
-load("@//third_party/openucx:utils.bzl", "file_filter", "file_prefix_filter")
+load("@execution-ucx//third_party/openucx:native_ucx_build.bzl", "native_ucx_build")
+load("@execution-ucx//third_party/openucx:utils.bzl", "file_filter", "file_prefix_filter")
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 package(default_visibility = ["//visibility:public"])

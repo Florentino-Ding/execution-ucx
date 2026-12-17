@@ -5,6 +5,7 @@ This module dynamically loads the C++ extension library built by Bazel.
 
 import os
 import sys
+from pathlib import Path
 
 # Import and re-export device module
 from .future import AxonFuture
@@ -21,6 +22,11 @@ from .device import (
     sycl,
     auto_detect,
 )
+
+# UCX discovers the transports shipped alongside the native wheel.
+_wheel_transports = Path(__file__).with_name("ucx_modules")
+if _wheel_transports.is_dir():
+    os.environ.setdefault("UCX_MODULE_DIR", str(_wheel_transports))
 
 try:
     # UCX memory hooks (ucm) require RTLD_GLOBAL to intercept munmap/madvise
