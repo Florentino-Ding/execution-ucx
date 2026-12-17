@@ -246,7 +246,7 @@ echo "Building libraries from source (no pre-built binaries available)..."
 XPMEM_SRC=$(find -L . -path "*xpmem*/lib/libxpmem.c" | head -n 1)
 if [ -n "$XPMEM_SRC" ]; then
 	XPMEM_LIB_DIR=$(dirname "$XPMEM_SRC")
-	XPMEM_INC=$(find -L . -path "*xpmem*/include" -type d | head -n 1)
+	XPMEM_INC="${XPMEM_LIB_DIR%/*}/include"
 	if [ -n "$XPMEM_INC" ]; then
 		echo "  Building libxpmem.so from source..."
 		$CC -shared -fPIC $LDFLAGS -Wno-error \
@@ -261,7 +261,7 @@ fi
 GDRCOPY_SRC=$(find -L . -path "*gdrcopy*/src/gdrapi.c" | head -n 1)
 if [ -n "$GDRCOPY_SRC" ]; then
 	GDRCOPY_SRC_DIR=$(dirname "$GDRCOPY_SRC")
-	GDRCOPY_INC=$(find -L . -path "*gdrcopy*/include" -type d | head -n 1)
+	GDRCOPY_INC="${GDRCOPY_SRC_DIR%/*}/include"
 	if [ -n "$GDRCOPY_INC" ]; then
 		echo "  Building libgdrapi.so from source..."
 		GDRCOPY_COMMON="-fPIC -Wno-error -I$GDRCOPY_INC -I$GDRCOPY_SRC_DIR/gdrdrv -DGDRAPI_VERSION_MAJOR=2 -DGDRAPI_VERSION_MINOR=4"
