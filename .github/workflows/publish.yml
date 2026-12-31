@@ -159,6 +159,84 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  build-cuda-wheel:
+    needs: version
+    if: needs.version.outputs.version != ''
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash -el -o pipefail {0}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: bazel-contrib/setup-bazel@0.19.2
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: axon
+          python-version: '3.12'
+      - name: Build and inspect the CUDA wheel
+        env:
+          PROJECT_VERSION: ${{ needs.version.outputs.version }}
+          WHEEL_KEEP_PLATFORM_TAG: '1'
+        run: |
+          python -m pip install auditwheel patchelf twine
+          export WHEEL_DIR="$RUNNER_TEMP/axon-cuda"
+          scripts/build_python_wheels.sh 3.12 --config=cuda --config=release --strip=always
+          wheel="$WHEEL_DIR/axon_ucx-$PROJECT_VERSION-cp312-cp312-linux_x86_64.whl"
+          python -m twine check --strict "$wheel"
+          contents=$(unzip -Z1 "$wheel")
+          grep -Fx 'axon/ucx_modules/libucm_cuda.so.0' <<< "$contents"
+          grep -Fx 'axon/ucx_modules/libuct_cuda.so.0' <<< "$contents"
+          python -m auditwheel show "$wheel"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: python-cuda-3.12
+          path: ${{ runner.temp }}/axon-cuda/axon_ucx-${{ needs.version.outputs.version }}-cp312-cp312-linux_x86_64.whl
+          if-no-files-found: error
+
+  test-cuda-wheel:
+    needs: [version, build-cuda-wheel]
+    if: github.event_name == 'push' && vars.AXON_CUDA_RUNNER != ''
+    runs-on: ${{ vars.AXON_CUDA_RUNNER }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash -el -o pipefail {0}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: python-cuda-3.12
+          path: ${{ runner.temp }}/axon-cuda
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: axon
+          python-version: '3.12'
+      - name: Run a CUDA tensor RPC from the installed wheel
+        env:
+          PROJECT_VERSION: ${{ needs.version.outputs.version }}
+          UCX_NET_DEVICES: lo
+          UCX_TLS: tcp,cuda_copy
+          UCX_RNDV_THRESH: '1'
+        run: |
+          nvidia-smi -L
+          test_dir=$(mktemp -d "$RUNNER_TEMP/axon-cuda-test.XXXXXX")
+          trap 'rm -rf "$test_dir"' EXIT
+          cp axon/python/tests/cuda_wheel_smoke.py "$test_dir/"
+          cd "$test_dir"
+          python -m venv venv
+          python="$test_dir/venv/bin/python"
+          "$python" -m pip install 'torch==2.8.0' --index-url https://download.pytorch.org/whl/cu129
+          "$python" -m pip install "$RUNNER_TEMP/axon-cuda/axon_ucx-$PROJECT_VERSION-cp312-cp312-linux_x86_64.whl"
+          cuda_libs=$("$python" -I -c 'from importlib.metadata import distribution; print(distribution("nvidia-cuda-runtime-cu12").locate_file("nvidia/cuda_runtime/lib"))')
+          unset UCX_MODULE_DIR
+          LD_LIBRARY_PATH="$cuda_libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$python" -I cuda_wheel_smoke.py
+
   tag:
     needs: [version, build-wheels, bcr-consumer]
     if: github.event_name == 'push'
@@ -202,6 +280,35 @@ jobs:
             cmp "$RUNNER_TEMP/$archive" "$existing/$archive"
           else
             gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/$archive"
+          fi
+
+  publish-cuda-wheel:
+    needs: [version, tag, test-cuda-wheel]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: python-cuda-3.12
+          path: ${{ runner.temp }}/axon-cuda
+      - name: Attach the verified CUDA wheel to the GitHub release
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          PROJECT_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          wheel="axon_ucx-$PROJECT_VERSION-cp312-cp312-linux_x86_64.whl"
+          wheel_path="$RUNNER_TEMP/axon-cuda/$wheel"
+          assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
+          if grep -Fxq "$wheel" <<< "$assets"; then
+            existing=$(mktemp -d "$RUNNER_TEMP/cuda-release.XXXXXX")
+            gh release download "$RELEASE_TAG" --pattern "$wheel" --dir "$existing"
+            cmp "$wheel_path" "$existing/$wheel"
+          else
+            gh release upload "$RELEASE_TAG" "$wheel_path"
           fi
 
   pypi:

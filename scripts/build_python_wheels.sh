@@ -1,8 +1,8 @@
 #!/bin/bash
 # scripts/build_python_wheels.sh
 #
-# Builds the axon Python wheel and processes it with auditwheel
-# to create a manylinux-compatible wheel that uses host CUDA and RDMA libraries.
+# Builds the axon Python wheel and processes it with auditwheel.
+# Set WHEEL_KEEP_PLATFORM_TAG=1 to retain the original Linux platform tag.
 #
 # Usage:
 #   ./scripts/build_python_wheels.sh [python_version] [bazel_flags...]
@@ -88,7 +88,11 @@ fi
 export LD_LIBRARY_PATH="$library_dirs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 # Run auditwheel repair
-python -m auditwheel repair --strip --plat manylinux_2_39_x86_64 "${WHEEL_FILE}" "${EXCLUDES[@]}" --wheel-dir "$WHEEL_DIR"
+repair_flags=(--strip --plat manylinux_2_39_x86_64)
+if [[ "${WHEEL_KEEP_PLATFORM_TAG:-0}" == 1 ]]; then
+	repair_flags+=(--no-update-tags)
+fi
+python -m auditwheel repair "${repair_flags[@]}" "${WHEEL_FILE}" "${EXCLUDES[@]}" --wheel-dir "$WHEEL_DIR"
 
 echo "=== Packaging Complete ==="
 echo "Repaired wheels available in $WHEEL_DIR:"
